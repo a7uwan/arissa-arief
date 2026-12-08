@@ -281,5 +281,6 @@ async function uEnd(){clearInterval(TM);TM=null;if(P.ended)return;P.ended=1;P.q.
  draw(`<div class="g" style="text-align:center"><h2>📝 Keputusan UASA</h2><p style="font-size:42px;margin:0">${m}/${a.length}</p><p class="mut">${a.length?Math.round(m/a.length*100):0}%</p></div>
  <div class="g"><b>Prestasi mengikut bab</b>${Object.keys(bab).map(k=>{const p=Math.round(bab[k][0]/bab[k][1]*100);return `<div>${esc(k)} <small class="mut">${bab[k][0]}/${bab[k][1]}${p<60?' ⚠️ perlu diulang':''}</small><div class="bar"><i data-w="${p}"></i></div></div>`}).join('')}</div>${rev(w)}<button class="btn b" onclick="home()">Balik utama</button>`)}
 
+
 start();
 </script></body></html>
