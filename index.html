@@ -47,6 +47,7 @@ input,select,textarea{width:100%;padding:11px 14px;border:2px solid rgba(255,255
 .tren{display:flex;gap:10px;text-align:center}.tren>div{flex:1}.tren small{display:block}.col{height:70px;display:flex;align-items:flex-end;background:rgba(255,255,255,.4);border-radius:10px;overflow:hidden}.col i{width:100%;background:linear-gradient(#22c55e,#eab308)}
 .cvw.lg{width:91px;height:130px;flex:0 0 91px;font-size:36px;margin:0}.cvw.lg .cv{width:91px;height:130px}
 .blist{max-height:560px;overflow-y:auto;padding:4px 0}.brow{display:flex;gap:14px;align-items:center;padding:10px;border-radius:18px;background:rgba(255,255,255,.45);margin-bottom:10px;cursor:pointer}.brow .inf{flex:1;min-width:0}.brow .inf b{display:block;margin-bottom:4px}
+.tp p{margin:0 0 .8em}.brow.read{background:rgba(134,239,172,.55);border:2px solid #22c55e}
 </style></head><body><div id="app"></div>
 <script>
 const $=id=>document.getElementById(id),app=$('app');
@@ -108,7 +109,7 @@ function bacaanBox(){const d=S.d,b=d.bacaan,sd=x=>x.Status!=='Belum',
  return `<div class="g" id="bkbox"><b>📖 Bacaan Saya</b> <span class="mut">${d.nilam.lulus}/${d.nilam.sasaran} lulus bulan ini</span><div class="bar"><i data-w="${Math.min(100,d.nilam.lulus/d.nilam.sasaran*100)}"></i></div>
  <div class="pills">${Object.keys(n).map(f=>`<button class="pill ${BF===f?'on':''}" onclick="BF='${f}';${re}">${f} (${n[f]})</button>`).join('')}</div>
  <div class="pills">${Object.keys(bh).map(f=>`<button class="pill ${BL===f?'on':''}" onclick="BL='${f}';${re}">${f==='Bahasa Inggeris'?'🇬🇧 ':f==='Bahasa Melayu'?'🇲🇾 ':'🌐 '}${f} (${bh[f]})</button>`).join('')}</div>
- <div class="blist">${L.map(x=>`<div class="brow" onclick="lihat(${b.indexOf(x)})">${cover(x.Cover,'lg')}<div class="inf"><b>${esc(x.Tajuk)}</b>${x.Pengarang?`<small class="mut">${esc(x.Pengarang)}</small><br>`:''}<small class="mut">${[x.MukaSurat?'Muka Surat: '+esc(x.MukaSurat):'',x.Jenis?esc(x.Jenis):''].filter(Boolean).join(' · ')}</small><br>${x.Status!=='Belum'&&x.Tarikh?`<small class="mut">Telah Baca Pada: ${tgk(x.Tarikh)}</small><br>`:''}<span class="badge">${x.Status==='Belum'?'📕 Belum dibaca':x.Status==='Lulus'?'✅ Lulus':'⏳ '+esc(x.Status)}</span><span class="badge" style="background:#dbeafe;color:#1e3a8a">${esc(x.Bahasa||'Lain-lain')}</span></div></div>`).join('')||'<span class="mut">Tiada buku untuk penapis ini.</span>'}</div>
+ <div class="blist">${L.map(x=>`<div class="brow ${x.Status!=='Belum'?'read':''}" onclick="lihat(${b.indexOf(x)})">${cover(x.Cover,'lg')}<div class="inf"><b>${esc(x.Tajuk)}</b>${x.Pengarang?`<small class="mut">${esc(x.Pengarang)}</small><br>`:''}<small class="mut">${[x.MukaSurat?'Muka Surat: '+esc(x.MukaSurat):'',x.Jenis?esc(x.Jenis):''].filter(Boolean).join(' · ')}</small><br>${x.Status!=='Belum'&&x.Tarikh?`<small class="mut">Telah Baca Pada: ${tgk(x.Tarikh)}</small><br>`:''}<span class="badge">${x.Status==='Belum'?'📕 Belum dibaca':x.Status==='Lulus'?'✅ Lulus':'⏳ '+esc(x.Status)}</span><span class="badge" style="background:#dbeafe;color:#1e3a8a">${esc(x.Bahasa||'Lain-lain')}</span></div></div>`).join('')||'<span class="mut">Tiada buku untuk penapis ini.</span>'}</div>
  <button class="btn b" onclick="nilam(-1)">➕ Tambah buku sendiri</button></div>`}
 function edMesej(){const b=$('bub');if(b.querySelector('textarea'))return;b.innerHTML=`<textarea id="mj" rows="2" maxlength="140" placeholder="Contoh: Saya boleh! Hari ini saya akan cuba yang terbaik 💪">${esc(S.d.mesej||'')}</textarea><button class="btn b" onclick="svMj(event)">💾 Simpan</button>`;$('mj').focus()}
 async function svMj(e){e.stopPropagation();const t=$('mj').value.trim();await run('simpanMesej',S.id,S.pin,t);S.d.mesej=t;$('bub').innerHTML=t?esc(t):'<span class="mut">Ketik untuk tulis kata semangat ✍️</span>';toast('Disimpan 💬')}
@@ -124,8 +125,10 @@ async function home(){S.d=await run('dashboard',S.id,S.pin);const d=S.d,lv=Math.
  <div class="g"><b>✏️ Latihan</b><div class="grid" style="margin-top:8px">${d.subjek.map((s,i)=>{const k=d.kuasa[s]||{p:0,m:0,j:0};return `<div class="tile" style="background:linear-gradient(135deg,${(SC[s]||['#6366f1','#a78bfa']).join(',')})" onclick="pick(${i})"><span>${IC[s]||'📘'}</span><b>${esc(s)}</b>${d.fokus.includes(s)?'<small>⭐ fokus</small>':''}<div class="bar" onclick="event.stopPropagation();toast('${esc(s)}: ${k.m} betul / ${k.j} (${k.p}%)')"><i data-w="${k.p}"></i></div><small>${k.j?k.p+'% betul':'belum cuba'}</small></div>`}).join('')}</div>
  <button class="btn alt b" onclick="mistakes()">🔁 Ulang soalan yang salah</button><button class="btn alt b" onclick="uasa()">📝 Mod Uji UASA (bermasa)</button></div>`+bacaanBox())}
 function task(j,s,b,n){j==='Baca'?nilam():j==='Emcee'?emcee():practice(s,b,n)}
-function pick(i){const s=S.d.subjek[i],b=S.d.bank[s];
- draw(tb('home')+`<div class="g"><h2>${IC[s]||''} ${esc(s)}</h2><label>Bab</label><select id="bb"><option value="">Semua bab</option>${b.map(x=>`<option>${esc(x)}</option>`).join('')}</select><label>Bilangan soalan</label><select id="bl"><option>5</option><option selected>10</option><option>20</option></select><button class="btn b" onclick="practice('${esc(s)}',$('bb').value,$('bl').value)">Mula! 🚀</button></div>`)}
+function pick(i){const s=S.d.subjek[i],b=S.d.bank[s],H=(S.d.rekod||[]).filter(r=>r.Subjek===s).slice(-8).reverse();
+ draw(tb('home')+`<div class="g"><h2>${IC[s]||''} ${esc(s)}</h2><label>Bab</label><select id="bb"><option value="">Semua bab</option>${b.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+ <div style="margin-top:12px"><b>📊 Skor ujian sebelum ini</b>${H.map(r=>`<div class="opt" style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span><b>${tgk(r.Tarikh)}</b> <small class="mut">${esc(r.Bab||'Semua')}</small></span><b>${r.Markah}/${r.Jumlah} <small class="mut">(${Math.round(r.Markah/r.Jumlah*100)}%)</small></b></div>`).join('')||'<p class="mut">Belum ada ujian untuk subjek ini.</p>'}</div>
+ <p class="mut">20 soalan. Soalan yang belum pernah atau jarang dijawab diutamakan.</p><button class="btn b" onclick="practice('${esc(s)}',$('bb').value,20)">Mula! 🚀</button></div>`)}
 async function mistakes(){let all=[];for(const s of S.d.subjek){(await run('startPractice',S.id,S.pin,s,'',20,true)).forEach(x=>all.push(x))}
  if(!all.length)return toast('Tiada soalan salah. Hebat! 🎉');run1(all,'Ulang kesilapan','')}
 async function practice(s,b,n){const q=await run('startPractice',S.id,S.pin,s,b,n,false);if(!q.length)return toast('Tiada soalan untuk pilihan ini lagi.');run1(q,s,b)}
@@ -133,7 +136,7 @@ function run1(q,s,b){P={q,s,b,i:0,r:[]};show()}
 function show(){const x=P.q[P.i];if(!x)return fin();
  const o=['A','B','C','D'].filter(k=>x[k]!==''&&x[k]!==undefined);
  const body=x.Jenis==='Isi'||x.Jenis==='Pendek'?`<input id="ans" placeholder="Taip jawapan"><button class="btn b" onclick="chk()">Semak</button>`:o.map(k=>`<button class="opt" onclick="chk('${k}',this)">${k}. ${esc(x[k])}</button>`).join('');
- draw(`<div class="bar"><i data-w="${P.i/P.q.length*100}"></i></div><p class="mut">Soalan ${P.i+1}/${P.q.length} · ${esc(x.Subjek)} · ${esc(x.Bab)}</p><div class="g"><h3>${esc(x.Soalan)}</h3>${body}<div id="fb"></div></div>`)}
+ draw(`<div class="bar"><i data-w="${P.i/P.q.length*100}"></i></div><p class="mut">Soalan ${P.i+1}/${P.q.length} · ${esc(x.Subjek)} · ${esc(x.Bab)} · ${x._n?'✅ pernah dijawab '+x._n+'×':'🆕 baharu'}</p><div class="g"><h3>${esc(x.Soalan)}</h3>${body}<div id="fb"></div></div>`)}
 function chk(k,el){const x=P.q[P.i];let jawab,ok;
  if(x.Jenis==='Isi'){jawab=$('ans').value.trim();ok=String(x.Jawapan).split('|').some(a=>a.trim().toLowerCase()===jawab.toLowerCase())}
  else if(x.Jenis==='Pendek'){jawab=$('ans').value.trim();ok=null}
@@ -151,7 +154,7 @@ function lihat(i){const x=S.d.bacaan[i],rd=x.Status!=='Belum',R=[['Pengarang'],[
 function nilam(i){const x=i>=0?S.d.bacaan[i]:{},v=k=>esc(x[k]??''),ta=(k,p,r)=>`<textarea id="n${k}" rows="${r}" placeholder="${p}">${v(k)}</textarea>`;
  draw(tb('home')+`<div class="g"><h2>📖 ${i>=0?esc(x.Tajuk):'Tambah buku sendiri'}</h2>${x.Status&&x.Status!=='Belum'?`<p><span class="badge">Status: ${esc(x.Status)}</span> <small class="mut">Jika diubah, perlu diluluskan semula oleh Baba.</small></p>`:''}
  <div style="display:flex;gap:12px;align-items:center"><div id="pvw">${cover(x.Cover)}</div><div style="flex:1"><button class="pill" onclick="$('cvf').style.display=$('cvf').style.display==='none'?'block':'none'">🖼️ Edit Muka Depan</button><div id="cvf" style="display:none"><input id="nCover" placeholder="Pautan gambar kulit buku (URL)" value="${v('Cover')}" oninput="$('pvw').innerHTML=cover(this.value)"></div></div></div>
- <div style="display:flex;gap:8px"><input id="nIsbn" inputmode="numeric" placeholder="ISBN" value="${v('ISBN')}"><button class="btn" style="margin-top:6px" onclick="isbn()">🔍 Cari</button></div>
+ <div style="display:flex;gap:8px"><input id="nISBN" inputmode="numeric" placeholder="ISBN" value="${v('ISBN')}"><button class="btn" style="margin-top:6px" onclick="isbn()">🔍 Cari</button></div>
  ${[['Tajuk','Tajuk buku'],['Pengarang','Pengarang'],['Penerbit','Penerbit'],['Tahun','Tahun terbit'],['MukaSurat','Bilangan muka surat']].map(f=>`<input id="n${f[0]}" placeholder="${f[1]}" value="${v(f[0])}">`).join('')}
  <select id="nJenis">${['Fiksyen','Bukan fiksyen','Majalah','Digital'].map(o=>`<option ${x.Jenis===o?'selected':''}>${o}</option>`).join('')}</select>
  <select id="nBahasa">${['Bahasa Melayu','Bahasa Inggeris','Lain-lain'].map(o=>`<option ${x.Bahasa===o?'selected':''}>${o}</option>`).join('')}</select>
@@ -174,7 +177,8 @@ async function emcee(){E=await run('emceeData',S.id,S.pin);clearInterval(TM);TM=
  <div class="g"><b>Nilai diri (1-5)</b>${['Suara','Sebutan','Yakin'].map(k=>`<label>${k}</label><select id="r${k}"><option>3</option><option>1</option><option>2</option><option>4</option><option>5</option></select>`).join('')}
  <textarea id="rNota" rows="2" placeholder="Apa nak diperbaiki?"></textarea><button class="btn b" onclick="svE()">Simpan latihan</button></div>
  <div class="g"><b>Latihan terkini</b>${E.log.map(l=>`<p class="mut">${l.Tarikh} · ${l.SkripID} · ${l.Minit} min · S${l.Suara}/B${l.Sebutan}/Y${l.Yakin}</p>`).join('')||'<p class="mut">Belum ada.</p>'}</div>`);tp()}
-function tp(){const s=E.skrip[$('es').value];$('tx').textContent=s.Teks;$('et').textContent='💡 '+s.Tips;$('tx').scrollTop=0}
+const fmtT=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/\*(.+?)\*/g,'<i>$1</i>').split(/\n+/).map(p=>`<p>${p}</p>`).join('');
+function tp(){const s=E.skrip[$('es').value];$('tx').innerHTML=fmtT(s.Teks);$('et').textContent='💡 '+s.Tips;$('tx').scrollTop=0}
 function tick(){const e=Math.round((EL+(T0?Date.now()-T0:0))/1000);$('tm').textContent='⏱️ '+fmt(e)+(ETG?' / '+ETG+':00':'');if(ETG&&e>=ETG*60&&!ETD){ETD=true;beep(880,.4);toast('Sasaran masa tercapai 🎉')}}
 function setTg(m){ETG=ETG===m?0:m;ETD=false;document.querySelectorAll('.tg').forEach(b=>b.classList.toggle('on',+b.dataset.m===ETG));tick()}
 function tgl(){if(TM){EL+=Date.now()-T0;T0=0;clearInterval(TM);TM=null;$('go').textContent='▶ Sambung';tick();return}
@@ -190,8 +194,8 @@ function reminders(){const R=[];if(AD.menunggu.length)R.push(['📖 '+AD.menungg
  AD.murid.forEach(m=>{if(m.jeda===null||m.jeda>=3)R.push(['😴 '+m.Nama+' tidak aktif '+(m.jeda===null?'(belum mula)':m.jeda+' hari'),`A.u='${m.ID}';adminHome(0)`])});return R}
 function adminDraw(){const R=reminders();
  draw(tb()+`<h2>👨 Panel Baba</h2>`+(R.length?`<div class="g task"><b>🔔 Perlu tindakan</b>${R.map(r=>`<div class="opt" onclick="${r[1]}">${r[0]}</div>`).join('')}</div>`:'')
- +`<div class="pills">${['📊 Ringkasan','📌 Tugasan','✅ Semakan','❓ Soalan'].map((t,i)=>`<button class="pill ${A.tab==i?'on':''}" onclick="adminHome(${i})">${t}</button>`).join('')}</div>`+[adm0,adm1,adm2,adm3][A.tab]());
- if(A.tab==3&&A.qs)qLoad()}
+ +`<div class="pills">${['📊 Ringkasan','📌 Tugasan','✅ Semakan','❓ Soalan','🎤 Emcee'].map((t,i)=>`<button class="pill ${A.tab==i?'on':''}" onclick="adminHome(${i})">${t}</button>`).join('')}</div>`+[adm0,adm1,adm2,adm3,adm4][A.tab]());
+ if(A.tab==3&&A.qs)qLoad();if(A.tab==4)emLoad()}
 const bar2=(m,j)=>{const p=j?m/j*100:0;return `<div class="bar2"><i data-w="${p}" style="background:#22c55e"></i><i data-w="${j?100-p:0}" style="background:#ef4444"></i></div>`};
 function kal(m){const n=new Date(),y=n.getFullYear(),mo=n.getMonth(),dm=new Date(y,mo+1,0).getDate(),o=(new Date(y,mo,1).getDay()+6)%7;
  return `<div class="cal">${['I','S','R','K','J','S','A'].map(x=>`<small class="mut">${x}</small>`).join('')}${'<span></span>'.repeat(o)}${Array.from({length:dm},(_,i)=>{const d=i+1;return `<span class="${m.kal.includes(d)?'on':d<n.getDate()?'miss':''}${d===n.getDate()?' now':''}">${d}</span>`}).join('')}</div>`}
@@ -230,17 +234,32 @@ function adm2(){return `<h3>📖 NILAM menunggu kelulusan (${AD.menunggu.length}
 async function nl(r,s){document.querySelectorAll('.mod').forEach(e=>e.remove());await run('adminNilam',S.id,S.pin,r,s);adminHome()}
 async function tanda(r,v){await run('adminTanda',S.id,S.pin,r,v);adminHome(2)}
 function adm3(){return `<div class="g"><b>Pengguna</b><div class="pills">${AD.murid.map((x,i)=>`<button class="pill ${(A.qu||0)===i?'on':''}" onclick="A.qu=${i};adminDraw()">${esc(x.Nama)} (D${x.Darjah})</button>`).join('')}</div><b>Subjek</b><div class="pills">${AD.subjek.map(s=>`<button class="pill ${A.qs===s?'on':''}" onclick="A.qs='${esc(s)}';adminDraw()">${esc(s)}</button>`).join('')}</div></div><div id="ql"></div>`}
-async function qLoad(){const m=AD.murid[A.qu||0];A.ql=await run('adminSoalan',S.id,S.pin,m.Darjah,A.qs);qDraw()}
+async function qLoad(){const m=AD.murid[A.qu||0];A.ql=await run('adminSoalan',S.id,S.pin,m.Darjah,A.qs,m.ID);qDraw()}
 function qDraw(){const m=AD.murid[A.qu||0];$('ql').innerHTML=`<button class="btn b" onclick="qBaru()">➕ Soalan baharu (${esc(A.qs)}, Darjah ${m.Darjah})</button><p class="mut">${A.ql.length} soalan. Ketik soalan untuk edit.</p>`+A.ql.map(qCard).join('')}
 function qCard(q,i){const f=(k,l,t)=>`<label class="mut">${l}</label>${t?`<textarea id="q${i}${k}" rows="2">${esc(q[k])}</textarea>`:`<input id="q${i}${k}" value="${esc(q[k])}">`}`;
- return `<details class="g"><summary><b>${esc(q.ID||'Baharu')}</b> <small class="mut">${esc(q.Bab)} · ${q.Tahap} · ${q.Jenis} ${q.Aktif==='N'?'🚫':''}</small><br>${esc(String(q.Soalan).slice(0,80))}</summary>
+ return `<details class="g"><summary><b>${esc(q.ID||'Baharu')}</b> <small class="mut">${esc(q.Bab)} · ${q.Tahap} · ${q.Jenis} ${q.Aktif==='N'?'🚫':''} · ${q._n?'✅ dijawab '+q._n+'×':'🆕 belum dijawab'}</small><br>${esc(String(q.Soalan).slice(0,80))}</summary>
  ${f('Bab','Bab')}${f('Tahap','Tahap (Mudah / Sederhana / KBAT)')}<label class="mut">Jenis</label><select id="q${i}Jenis">${['MCQ','BS','Isi','Pendek'].map(j=>`<option ${q.Jenis===j?'selected':''}>${j}</option>`).join('')}</select>
  ${f('Soalan','Soalan',1)}${f('A','Pilihan A')}${f('B','Pilihan B')}${f('C','Pilihan C')}${f('D','Pilihan D')}${f('Jawapan','Jawapan (A/B/C/D, atau teks; Isi guna | untuk beberapa jawapan)')}${f('Penjelasan','Penjelasan',1)}
  <label class="mut">Aktif</label><select id="q${i}Aktif"><option ${q.Aktif!=='N'?'selected':''}>Y</option><option ${q.Aktif==='N'?'selected':''}>N</option></select><button class="btn b" onclick="qSave(${i})">💾 Simpan ke Sheet</button></details>`}
 function qBaru(){const m=AD.murid[A.qu||0];A.ql.unshift({Darjah:m.Darjah,Subjek:A.qs,Bab:'',Tahap:'Mudah',Jenis:'MCQ',Soalan:'',A:'',B:'',C:'',D:'',Jawapan:'',Penjelasan:'',Aktif:'Y'});qDraw();const d=document.querySelector('#ql details');if(d)d.open=true}
 async function qSave(i){const q=A.ql[i],o={_r:q._r,Darjah:q.Darjah,Subjek:A.qs};['Bab','Tahap','Jenis','Soalan','A','B','C','D','Jawapan','Penjelasan','Aktif'].forEach(k=>o[k]=$('q'+i+k).value.trim());
  if(!o.Soalan)return toast('Isi soalan.');await run('adminSoalanSimpan',S.id,S.pin,o);toast('Disimpan ke Sheet ✅');qLoad()}
-async function isbn(){const n=$('nIsbn').value.replace(/[^0-9Xx]/g,'');if(!n)return toast('Taip ISBN dahulu.');toast('Mencari...');
+function adm4(){return '<div id="emx"></div>'}
+async function emLoad(){A.em=await run('adminEmcee',S.id,S.pin);if(A.ei===undefined||A.ei>=A.em.length)A.ei=A.em.length?0:-1;emDraw()}
+function emBaru(){A.em.push({Kategori:'',Tajuk:'',Teks:'',Tips:'',Aktif:'Y'});A.ei=A.em.length-1;emDraw()}
+function emDraw(){const L=A.em,e=A.ei>=0?L[A.ei]:null;
+ $('emx').innerHTML=`<div class="g"><b>Skrip emcee</b><div class="pills">${L.map((s,i)=>`<button class="pill ${A.ei===i?'on':''}" onclick="A.ei=${i};emDraw()">${esc(s.Tajuk||s.ID||'Baharu')}${s.Aktif==='N'?' 🚫':''}</button>`).join('')}<button class="pill" onclick="emBaru()">➕ Baharu</button></div></div>`
+ +(e?`<div class="g"><label class="mut">Kategori</label><input id="emK" value="${esc(e.Kategori)}"><label class="mut">Tajuk</label><input id="emT" value="${esc(e.Tajuk)}">
+ <label class="mut">Teks skrip (pilih teks, kemudian tekan B / I / U)</label><div class="pills"><button class="pill" onclick="emW('**')"><b>B</b></button><button class="pill" onclick="emW('*')"><i>I</i></button><button class="pill" onclick="emW('__')"><u>U</u></button><button class="pill" onclick="emEnter()">↵ Perenggan baharu</button></div>
+ <textarea id="emX" rows="10" oninput="emPv()">${esc(e.Teks)}</textarea><label class="mut">Pratonton</label><div class="tp" id="emP" style="max-height:none;font-size:20px"></div>
+ <label class="mut">Tips</label><textarea id="emI" rows="2">${esc(e.Tips)}</textarea><label class="mut">Aktif</label><select id="emA"><option ${e.Aktif!=='N'?'selected':''}>Y</option><option ${e.Aktif==='N'?'selected':''}>N</option></select>
+ <button class="btn b" onclick="emSave()">💾 Simpan ke Sheet</button></div>`:'');if(e)emPv()}
+function emW(m){const t=$('emX'),a=t.selectionStart,b=t.selectionEnd,s=t.value;t.value=s.slice(0,a)+m+s.slice(a,b)+m+s.slice(b);t.focus();t.setSelectionRange(a+m.length,b+m.length);emPv()}
+function emEnter(){const t=$('emX'),a=t.selectionStart;t.value=t.value.slice(0,a)+'\n\n'+t.value.slice(t.selectionEnd);t.focus();t.setSelectionRange(a+2,a+2);emPv()}
+function emPv(){$('emP').innerHTML=fmtT($('emX').value)}
+async function emSave(){const e=A.em[A.ei],o={_r:e._r,ID:e.ID,Kategori:$('emK').value.trim(),Tajuk:$('emT').value.trim(),Teks:$('emX').value,Tips:$('emI').value.trim(),Aktif:$('emA').value};
+ if(!o.Teks.trim())return toast('Isi teks skrip.');await run('adminEmceeSimpan',S.id,S.pin,o);toast('Disimpan ke Sheet ✅');emLoad()}
+async function isbn(){const n=$('nISBN').value.replace(/[^0-9Xx]/g,'');if(!n)return toast('Taip ISBN dahulu.');toast('Mencari...');
  try{const r=await(await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+n+'&format=json&jscmd=data')).json(),b=r['ISBN:'+n];if(!b)return toast('Tidak dijumpai. Isi manual.');
  const set=(k,v)=>{if(v)$('n'+k).value=v};set('Tajuk',b.title);set('Pengarang',(b.authors||[]).map(a=>a.name).join(', '));set('Penerbit',(b.publishers||[]).map(a=>a.name).join(', '));
  set('Tahun',((b.publish_date||'').match(/\d{4}/)||[''])[0]);set('MukaSurat',b.number_of_pages);set('Cover',(b.cover||{}).medium||'https://covers.openlibrary.org/b/isbn/'+n+'-M.jpg');
