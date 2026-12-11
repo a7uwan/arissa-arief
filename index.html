@@ -100,19 +100,28 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if($('pn'))log
 
 /* ---------- Ingat log masuk 30 hari ---------- */
 const LK='rb_login',LDAYS=30;
-function saveLogin(){try{localStorage.setItem(LK,JSON.stringify({id:S.id,pin:S.pin,role:S.role,t:Date.now()}))}catch(e){}}
-function getLogin(){try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o&&o.id&&o.pin&&Date.now()-o.t<LDAYS*864e5)return o}catch(e){}return null}
-function clearLogin(){try{localStorage.removeItem(LK)}catch(e){}}
+function rawGet(){let v=null;try{v=localStorage.getItem(LK)}catch(e){}if(!v){try{v=sessionStorage.getItem(LK)}catch(e){}}return v}
+// Pulangkan true hanya jika data benar-benar berjaya disimpan dan boleh dibaca semula
+function saveLogin(){const v=JSON.stringify({id:S.id,pin:S.pin,role:S.role,t:Date.now()});let ls=false;
+ try{localStorage.setItem(LK,v);ls=localStorage.getItem(LK)===v}catch(e){}
+ try{sessionStorage.setItem(LK,v)}catch(e){}
+ return ls}
+function getLogin(){try{const o=JSON.parse(rawGet()||'null');if(o&&o.id&&o.pin&&Date.now()-o.t<LDAYS*864e5)return o}catch(e){}return null}
+function clearLogin(){try{localStorage.removeItem(LK)}catch(e){}try{sessionStorage.removeItem(LK)}catch(e){}}
 
-async function start(){const a=await run('awal');PF=a.profiles;
+async function start(){const a=await run('awal');PF=a.profiles;let note='';
  const L=getLogin();
  if(L&&PF.some(m=>m.ID===L.id)){S.id=L.id;S.pin=L.pin;S.role=L.role||'';
   try{S.role==='Admin'?await adminHome(0,true):await home(true);saveLogin();return}
-  catch(e){if(navigator.onLine!==false)clearLogin();S.id=null;S.pin=null;S.role=''}}
- draw(tb()+`<div class="g"><h2>📚 Ruang Belajar</h2><p>Siapa yang nak belajar hari ini?</p><div class="grid">${PF.map((m,i)=>`<button class="pf" onclick="pin(${i})">${av(m.Avatar,m.AvatarURL)}<b>${esc(m.Nama)}</b></button>`).join('')}</div></div>`
+  catch(e){const salah=/PIN salah/i.test(String((e&&e.message)||e));
+   if(salah){clearLogin();note='PIN telah ditukar. Sila masuk semula.'}
+   else note='Log masuk automatik gagal (sambungan atau pelayan). Log masuk anda masih diingat. <button class="pill" onclick="start()">🔄 Cuba lagi</button>';
+   S.id=null;S.pin=null;S.role=''}}
+ draw(tb()+(note?`<div class="g task">${note}</div>`:'')+`<div class="g"><h2>📚 Ruang Belajar</h2><p>Siapa yang nak belajar hari ini?</p><div class="grid">${PF.map((m,i)=>`<button class="pf" onclick="pin(${i})">${av(m.Avatar,m.AvatarURL)}<b>${esc(m.Nama)}</b></button>`).join('')}</div></div>`
  +(a.pengumuman?`<div class="g"><b>📢 Pengumuman</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(a.pengumuman)}</p></div>`:''))}
 function pin(i){clearLogin();const m=PF[i];S.id=m.ID;S.role=m.Peranan||'';draw(tb('start')+`<div class="g"><h2>Hai ${esc(m.Nama)}!</h2><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit"><button class="btn b" onclick="login()">Masuk</button></div>`)}
-async function login(){S.pin=$('pn').value;S.role==='Admin'?await adminHome(0):await home();saveLogin()}
+async function login(){S.pin=$('pn').value;S.role==='Admin'?await adminHome(0):await home();
+ const ok=saveLogin();toast(ok?'🔐 Log masuk diingat '+LDAYS+' hari pada peranti ini':'⚠️ Pelayar ini tidak membenarkan simpanan, PIN tidak dapat diingat. Elakkan mod peribadi atau pelayar dalam aplikasi lain.')}
 
 let BF='Semua',BL='Semua bahasa';
 const tgk=t=>String(t).split('-').reverse().join('/');
