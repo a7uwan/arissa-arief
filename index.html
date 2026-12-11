@@ -109,16 +109,24 @@ function saveLogin(){const v=JSON.stringify({id:S.id,pin:S.pin,role:S.role,t:Dat
 function getLogin(){try{const o=JSON.parse(rawGet()||'null');if(o&&o.id&&o.pin&&Date.now()-o.t<LDAYS*864e5)return o}catch(e){}return null}
 function clearLogin(){try{localStorage.removeItem(LK)}catch(e){}try{sessionStorage.removeItem(LK)}catch(e){}}
 
-async function start(){const a=await run('awal');PF=a.profiles;let note='';
- const L=getLogin();
+const BUILD='2026-12-11-c';
+function storeProbe(){try{localStorage.setItem('rb_probe','1');const ok=localStorage.getItem('rb_probe')==='1';localStorage.removeItem('rb_probe');return ok}catch(e){return false}}
+async function start(){const a=await run('awal');PF=a.profiles;let note='',diag='';
+ const raw=rawGet(),L=getLogin();
+ if(!storeProbe())diag='Storan pelayar TIDAK tersedia (ujian tulis/baca gagal)';
+ else if(!raw)diag='Tiada data log masuk tersimpan pada peranti ini';
+ else if(!L)diag='Data ada tetapi tamat tempoh atau rosak';
+ else if(!PF.some(m=>m.ID===L.id))diag='Pengguna tersimpan ('+L.id+') tiada dalam senarai profil';
  if(L&&PF.some(m=>m.ID===L.id)){S.id=L.id;S.pin=L.pin;S.role=L.role||'';
   try{S.role==='Admin'?await adminHome(0,true):await home(true);saveLogin();return}
-  catch(e){const salah=/PIN salah/i.test(String((e&&e.message)||e));
+  catch(e){const msg=String((e&&e.message)||e),salah=/PIN salah/i.test(msg);
+   diag='Log masuk automatik gagal: '+msg;
    if(salah){clearLogin();note='PIN telah ditukar. Sila masuk semula.'}
    else note='Log masuk automatik gagal (sambungan atau pelayan). Log masuk anda masih diingat. <button class="pill" onclick="start()">🔄 Cuba lagi</button>';
    S.id=null;S.pin=null;S.role=''}}
  draw(tb()+(note?`<div class="g task">${note}</div>`:'')+`<div class="g"><h2>📚 Ruang Belajar</h2><p>Siapa yang nak belajar hari ini?</p><div class="grid">${PF.map((m,i)=>`<button class="pf" onclick="pin(${i})">${av(m.Avatar,m.AvatarURL)}<b>${esc(m.Nama)}</b></button>`).join('')}</div></div>`
- +(a.pengumuman?`<div class="g"><b>📢 Pengumuman</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(a.pengumuman)}</p></div>`:''))}
+ +(a.pengumuman?`<div class="g"><b>📢 Pengumuman</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(a.pengumuman)}</p></div>`:'')
+ +`<p class="mut" style="text-align:center;font-size:11px;word-break:break-all">🔧 Ingatan log masuk: ${esc(diag||'tiada maklumat')}<br>Versi ${BUILD} · ${esc(location.origin+location.pathname)}</p>`)}
 function pin(i){clearLogin();const m=PF[i];S.id=m.ID;S.role=m.Peranan||'';draw(tb('start')+`<div class="g"><h2>Hai ${esc(m.Nama)}!</h2><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 digit"><button class="btn b" onclick="login()">Masuk</button></div>`)}
 async function login(){S.pin=$('pn').value;S.role==='Admin'?await adminHome(0):await home();
  const ok=saveLogin();toast(ok?'🔐 Log masuk diingat '+LDAYS+' hari pada peranti ini':'⚠️ Pelayar ini tidak membenarkan simpanan, PIN tidak dapat diingat. Elakkan mod peribadi atau pelayar dalam aplikasi lain.')}
